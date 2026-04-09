@@ -10,7 +10,7 @@ export function ToggleItem({ title, description, children }) {
         onClick={() => setOpen((value) => !value)}
         className="flex w-full items-center justify-between gap-4 px-4 py-3 text-left"
       >
-        <span className="text-sm text-slate-200">{title}</span>
+        <span className="flex min-w-0 flex-wrap items-center gap-2 text-sm text-slate-200">{title}</span>
         <span className="text-cyan-300">{open ? "−" : "+"}</span>
       </button>
       {open ? (

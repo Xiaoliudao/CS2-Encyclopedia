@@ -2,6 +2,18 @@ import { PageHero } from "../components/PageHero";
 import { ToggleItem } from "../components/ToggleItem";
 import { weaponCategories, weaponPageSummary } from "../data/weapons";
 
+function sideBadgeClass(side) {
+  if (side === "t") {
+    return "border-orange-500/40 bg-orange-500/15 text-orange-300";
+  }
+
+  if (side === "ct") {
+    return "border-sky-500/40 bg-sky-500/15 text-sky-300";
+  }
+
+  return "border-fuchsia-500/30 bg-gradient-to-r from-orange-500/15 to-sky-500/15 text-slate-200";
+}
+
 export function Weapons() {
   return (
     <>
@@ -14,7 +26,22 @@ export function Weapons() {
             <p className="mt-3 text-sm leading-7 text-slate-300">{category.description}</p>
             <div className="mt-5 space-y-3">
               {category.weapons.map((weapon) => (
-                <ToggleItem key={weapon.title} title={weapon.title}>
+                <ToggleItem
+                  key={weapon.title}
+                  title={
+                    <>
+                      <span>{weapon.title}</span>
+                      <span
+                        className={[
+                          "inline-flex rounded-full border px-2.5 py-0.5 text-xs font-medium lowercase",
+                          sideBadgeClass(weapon.side),
+                        ].join(" ")}
+                      >
+                        {weapon.side}
+                      </span>
+                    </>
+                  }
+                >
                   <div className="space-y-3">
                     <div>{weapon.role}</div>
                     <div className="grid gap-2 text-sm text-slate-300">
@@ -25,6 +52,10 @@ export function Weapons() {
                       <div>
                         <span className="text-slate-500">备弹：</span>
                         <span className="text-white">{weapon.reserve}</span>
+                      </div>
+                      <div>
+                        <span className="text-slate-500">精准射击距离：</span>
+                        <span className="text-white">{weapon.accurateRange}</span>
                       </div>
                       <div>
                         <span className="text-slate-500">近距离有头甲击杀：</span>
