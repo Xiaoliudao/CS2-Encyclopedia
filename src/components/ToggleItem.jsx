@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-export function ToggleItem({ title, description }) {
+export function ToggleItem({ title, description, children }) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -13,7 +13,11 @@ export function ToggleItem({ title, description }) {
         <span className="text-sm text-slate-200">{title}</span>
         <span className="text-cyan-300">{open ? "−" : "+"}</span>
       </button>
-      {open ? <div className="border-t border-slate-800 px-4 py-3 text-sm leading-7 text-slate-300">{description}</div> : null}
+      {open ? (
+        <div className="border-t border-slate-800 px-4 py-3 text-sm leading-7 text-slate-300">
+          {children ?? description}
+        </div>
+      ) : null}
     </div>
   );
 }
