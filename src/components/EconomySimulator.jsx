@@ -1,80 +1,94 @@
-import { useState } from "react";
-import { roundOutcomeOptions, simulatorDefaults } from "../data/economy";
+import { useMemo, useState } from "react";
+import { simulatorDefaults } from "../data/economy";
 
-function getLossBonus(meter) {
-  return 1400 + meter * 500;
+function clampMoney(value) {
+  return Math.max(0, Number(value) || 0);
 }
 
 function clampMeter(value) {
   return Math.min(4, Math.max(0, Number(value) || 0));
 }
 
-function clampMoney(value) {
-  return Math.max(0, Number(value) || 0);
+function getLossReward(meter) {
+  return 1400 + clampMeter(meter) * 500;
 }
 
-function resolveRoundReward(outcomeId, lossMeter) {
-  const outcome = roundOutcomeOptions.find((item) => item.id === outcomeId) ?? roundOutcomeOptions[0];
-  const lossBonus = getLossBonus(lossMeter);
+function getNextMeter(currentMeter, wonRound) {
+  return wonRound ? Math.max(clampMeter(currentMeter) - 1, 0) : Math.min(clampMeter(currentMeter) + 1, 4);
+}
 
-  if (outcome.reward === "loss-bonus") {
-    return lossBonus;
+function getRoundReward({ side, wonRound, currentMeter, plantedByT }) {
+  if (wonRound) {
+    return 3250;
   }
 
-  if (outcome.reward === "loss-bonus-plus-plant") {
-    return lossBonus + 800;
-  }
-
-  return outcome.reward;
+  const lossReward = getLossReward(currentMeter);
+  const plantedBonus = side === "t" && plantedByT ? 600 : 0;
+  return lossReward + plantedBonus;
 }
 
 export function EconomySimulator() {
-  const [money, setMoney] = useState(simulatorDefaults.money);
-  const [spend, setSpend] = useState(simulatorDefaults.spend);
-  const [lossMeter, setLossMeter] = useState(simulatorDefaults.lossMeter);
-  const [extraBonus, setExtraBonus] = useState(simulatorDefaults.extraBonus);
-  const [outcomeId, setOutcomeId] = useState(simulatorDefaults.outcomeId);
-  const [history, setHistory] = useState([]);
+  const [teamMoney, setTeamMoney] = useState(simulatorDefaults.teamMoney);
+  const [teamSpend, setTeamSpend] = useState(simulatorDefaults.teamSpend);
+  const [teamMeter, setTeamMeter] = useState(simulatorDefaults.teamMeter);
+  const [enemyMoney, setEnemyMoney] = useState(simulatorDefaults.enemyMoney);
+  const [enemySpend, setEnemySpend] = useState(simulatorDefaults.enemySpend);
+  const [enemyMeter, setEnemyMeter] = useState(simulatorDefaults.enemyMeter);
+  const [winner, setWinner] = useState(simulatorDefaults.winner);
+  const [plantedByT, setPlantedByT] = useState(simulatorDefaults.plantedByT);
+  const [teamSide, setTeamSide] = useState(simulatorDefaults.teamSide);
 
-  const resolvedMoney = clampMoney(money);
-  const resolvedSpend = clampMoney(spend);
-  const resolvedLossMeter = clampMeter(lossMeter);
-  const resolvedExtraBonus = clampMoney(extraBonus);
-  const selectedOutcome = roundOutcomeOptions.find((item) => item.id === outcomeId) ?? roundOutcomeOptions[0];
-  const roundReward = resolveRoundReward(selectedOutcome.id, resolvedLossMeter);
-  const carryMoney = Math.max(0, resolvedMoney - resolvedSpend);
-  const nextLossMeter =
-    selectedOutcome.type === "loss" ? Math.min(resolvedLossMeter + 1, 4) : Math.max(resolvedLossMeter - 1, 0);
-  const nextMoney = carryMoney + roundReward + resolvedExtraBonus;
+  const enemySide = teamSide === "t" ? "ct" : "t";
 
-  function applyRound() {
-    const entry = {
-      id: `${Date.now()}-${history.length + 1}`,
-      round: history.length + 1,
-      startMoney: resolvedMoney,
-      spend: resolvedSpend,
-      reward: roundReward,
-      extraBonus: resolvedExtraBonus,
-      nextMoney,
-      previousMeter: resolvedLossMeter,
-      nextMeter: nextLossMeter,
-      outcomeLabel: selectedOutcome.label,
+  const result = useMemo(() => {
+    const normalizedTeamMoney = clampMoney(teamMoney);
+    const normalizedTeamSpend = clampMoney(teamSpend);
+    const normalizedTeamMeter = clampMeter(teamMeter);
+    const normalizedEnemyMoney = clampMoney(enemyMoney);
+    const normalizedEnemySpend = clampMoney(enemySpend);
+    const normalizedEnemyMeter = clampMeter(enemyMeter);
+
+    const teamWon = winner === "team";
+    const enemyWon = winner === "enemy";
+
+    const teamReward = getRoundReward({
+      side: teamSide,
+      wonRound: teamWon,
+      currentMeter: normalizedTeamMeter,
+      plantedByT,
+    });
+
+    const enemyReward = getRoundReward({
+      side: enemySide,
+      wonRound: enemyWon,
+      currentMeter: normalizedEnemyMeter,
+      plantedByT,
+    });
+
+    return {
+      teamCarry: Math.max(0, normalizedTeamMoney - normalizedTeamSpend),
+      enemyCarry: Math.max(0, normalizedEnemyMoney - normalizedEnemySpend),
+      teamReward,
+      enemyReward,
+      teamNextMoney: Math.max(0, normalizedTeamMoney - normalizedTeamSpend) + teamReward,
+      enemyNextMoney: Math.max(0, normalizedEnemyMoney - normalizedEnemySpend) + enemyReward,
+      teamNextMeter: getNextMeter(normalizedTeamMeter, teamWon),
+      enemyNextMeter: getNextMeter(normalizedEnemyMeter, enemyWon),
+      teamNextLossReward: getLossReward(getNextMeter(normalizedTeamMeter, teamWon)),
+      enemyNextLossReward: getLossReward(getNextMeter(normalizedEnemyMeter, enemyWon)),
     };
-
-    setHistory((current) => [entry, ...current].slice(0, 8));
-    setMoney(nextMoney);
-    setSpend(0);
-    setLossMeter(nextLossMeter);
-    setExtraBonus(0);
-  }
+  }, [enemyMeter, enemyMoney, enemySide, enemySpend, plantedByT, teamMeter, teamMoney, teamSide, teamSpend, winner]);
 
   function resetSimulator() {
-    setMoney(simulatorDefaults.money);
-    setSpend(simulatorDefaults.spend);
-    setLossMeter(simulatorDefaults.lossMeter);
-    setExtraBonus(simulatorDefaults.extraBonus);
-    setOutcomeId(simulatorDefaults.outcomeId);
-    setHistory([]);
+    setTeamMoney(simulatorDefaults.teamMoney);
+    setTeamSpend(simulatorDefaults.teamSpend);
+    setTeamMeter(simulatorDefaults.teamMeter);
+    setEnemyMoney(simulatorDefaults.enemyMoney);
+    setEnemySpend(simulatorDefaults.enemySpend);
+    setEnemyMeter(simulatorDefaults.enemyMeter);
+    setWinner(simulatorDefaults.winner);
+    setPlantedByT(simulatorDefaults.plantedByT);
+    setTeamSide(simulatorDefaults.teamSide);
   }
 
   return (
@@ -82,9 +96,9 @@ export function EconomySimulator() {
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <div className="text-sm uppercase tracking-[0.24em] text-slate-500">经济模拟器</div>
-          <h2 className="mt-3 text-3xl font-semibold text-white">手动模拟回合资金变化</h2>
+          <h2 className="mt-3 text-3xl font-semibold text-white">预测下一把加钱情况</h2>
           <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-300">
-            输入当前资金、本回合花费和当前连败档位，再选择回合结果，就能看到下回合资金与连败奖励怎么变化。
+            输入我方和对方当前资金、花费以及双方的连败奖励状态，就能直接看到下一把两边的资金和档位变化。
           </p>
         </div>
         <button
@@ -92,141 +106,190 @@ export function EconomySimulator() {
           onClick={resetSimulator}
           className="inline-flex rounded-full border border-slate-700 px-4 py-2 text-sm font-medium text-slate-200 transition hover:border-slate-500 hover:bg-slate-800"
         >
-          重置模拟器
+          重置
         </button>
       </div>
 
-      <div className="mt-8 grid gap-4 lg:grid-cols-2 xl:grid-cols-5">
+      <div className="mt-8 grid gap-4 xl:grid-cols-4">
         <label className="rounded-2xl border border-slate-800 bg-slate-950/50 p-4">
-          <div className="text-sm text-slate-400">当前资金</div>
-          <input
-            type="number"
-            min="0"
-            value={money}
-            onChange={(event) => setMoney(clampMoney(event.target.value))}
-            className="mt-3 w-full bg-transparent text-2xl font-semibold text-white outline-none"
-          />
-        </label>
-
-        <label className="rounded-2xl border border-slate-800 bg-slate-950/50 p-4">
-          <div className="text-sm text-slate-400">本回合花费</div>
-          <input
-            type="number"
-            min="0"
-            value={spend}
-            onChange={(event) => setSpend(clampMoney(event.target.value))}
-            className="mt-3 w-full bg-transparent text-2xl font-semibold text-white outline-none"
-          />
-        </label>
-
-        <label className="rounded-2xl border border-slate-800 bg-slate-950/50 p-4">
-          <div className="text-sm text-slate-400">当前连败档位</div>
+          <div className="text-sm text-slate-400">我方阵营</div>
           <select
-            value={lossMeter}
-            onChange={(event) => setLossMeter(clampMeter(event.target.value))}
-            className="mt-3 w-full bg-transparent text-2xl font-semibold text-white outline-none"
+            value={teamSide}
+            onChange={(event) => setTeamSide(event.target.value)}
+            className="mt-3 w-full bg-transparent text-xl font-semibold text-white outline-none"
           >
-            {[0, 1, 2, 3, 4].map((meter) => (
-              <option key={meter} value={meter} className="bg-slate-950">
-                {meter} 档
-              </option>
-            ))}
+            <option value="t" className="bg-slate-950">
+              T
+            </option>
+            <option value="ct" className="bg-slate-950">
+              CT
+            </option>
           </select>
         </label>
 
         <label className="rounded-2xl border border-slate-800 bg-slate-950/50 p-4">
-          <div className="text-sm text-slate-400">额外个人奖励</div>
-          <input
-            type="number"
-            min="0"
-            value={extraBonus}
-            onChange={(event) => setExtraBonus(clampMoney(event.target.value))}
-            className="mt-3 w-full bg-transparent text-2xl font-semibold text-white outline-none"
-          />
-          <div className="mt-2 text-xs leading-6 text-slate-500">比如下包者 +300、拆包者 +300，或你想手动补入的击杀奖励。</div>
-        </label>
-
-        <label className="rounded-2xl border border-slate-800 bg-slate-950/50 p-4 xl:col-span-1">
-          <div className="text-sm text-slate-400">回合结果</div>
+          <div className="text-sm text-slate-400">本回合谁赢</div>
           <select
-            value={outcomeId}
-            onChange={(event) => setOutcomeId(event.target.value)}
-            className="mt-3 w-full bg-transparent text-base font-medium text-white outline-none"
+            value={winner}
+            onChange={(event) => setWinner(event.target.value)}
+            className="mt-3 w-full bg-transparent text-xl font-semibold text-white outline-none"
           >
-            {roundOutcomeOptions.map((option) => (
-              <option key={option.id} value={option.id} className="bg-slate-950">
-                {option.label}
-              </option>
-            ))}
+            <option value="team" className="bg-slate-950">
+              我方赢
+            </option>
+            <option value="enemy" className="bg-slate-950">
+              对方赢
+            </option>
           </select>
-          <div className="mt-2 text-xs leading-6 text-slate-500">{selectedOutcome.description}</div>
         </label>
+
+        <label className="rounded-2xl border border-slate-800 bg-slate-950/50 p-4">
+          <div className="text-sm text-slate-400">T 方是否安包</div>
+          <select
+            value={plantedByT ? "yes" : "no"}
+            onChange={(event) => setPlantedByT(event.target.value === "yes")}
+            className="mt-3 w-full bg-transparent text-xl font-semibold text-white outline-none"
+          >
+            <option value="no" className="bg-slate-950">
+              否
+            </option>
+            <option value="yes" className="bg-slate-950">
+              是
+            </option>
+          </select>
+        </label>
+
+        <article className="rounded-2xl border border-cyan-400/20 bg-cyan-400/10 p-4">
+          <div className="text-sm text-cyan-200">规则速记</div>
+          <div className="mt-3 text-xl font-semibold text-white">$1400 + 档位 × $500</div>
+          <div className="mt-2 text-sm leading-6 text-cyan-100">最低 0 档，最高 4 档；T 方安包后输回合额外 +$600。</div>
+        </article>
       </div>
 
-      <div className="mt-8 grid gap-4 lg:grid-cols-4">
-        <article className="rounded-2xl border border-cyan-400/20 bg-cyan-400/10 p-5">
-          <div className="text-sm text-cyan-200">本回合奖励</div>
-          <div className="mt-3 text-3xl font-semibold text-white">${roundReward}</div>
-          <div className="mt-2 text-sm text-cyan-100">
-            当前 {resolvedLossMeter} 档，对应输回合奖励 ${getLossBonus(resolvedLossMeter)}
+      <div className="mt-8 grid gap-6 lg:grid-cols-2">
+        <section className="rounded-2xl border border-slate-800 bg-slate-950/40 p-5">
+          <h3 className="text-xl font-semibold text-white">我方当前状态</h3>
+          <div className="mt-4 grid gap-4 lg:grid-cols-3">
+            <label className="rounded-2xl border border-slate-800 bg-slate-950/50 p-4">
+              <div className="text-sm text-slate-400">当前资金</div>
+              <input
+                type="number"
+                min="0"
+                value={teamMoney}
+                onChange={(event) => setTeamMoney(clampMoney(event.target.value))}
+                className="mt-3 w-full bg-transparent text-2xl font-semibold text-white outline-none"
+              />
+            </label>
+            <label className="rounded-2xl border border-slate-800 bg-slate-950/50 p-4">
+              <div className="text-sm text-slate-400">本回合花费</div>
+              <input
+                type="number"
+                min="0"
+                value={teamSpend}
+                onChange={(event) => setTeamSpend(clampMoney(event.target.value))}
+                className="mt-3 w-full bg-transparent text-2xl font-semibold text-white outline-none"
+              />
+            </label>
+            <label className="rounded-2xl border border-slate-800 bg-slate-950/50 p-4">
+              <div className="text-sm text-slate-400">当前连败档位</div>
+              <select
+                value={teamMeter}
+                onChange={(event) => setTeamMeter(clampMeter(event.target.value))}
+                className="mt-3 w-full bg-transparent text-2xl font-semibold text-white outline-none"
+              >
+                {[0, 1, 2, 3, 4].map((meter) => (
+                  <option key={meter} value={meter} className="bg-slate-950">
+                    {meter} 档
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <section className="rounded-2xl border border-slate-800 bg-slate-950/40 p-5">
+          <h3 className="text-xl font-semibold text-white">对方当前状态</h3>
+          <div className="mt-4 grid gap-4 lg:grid-cols-3">
+            <label className="rounded-2xl border border-slate-800 bg-slate-950/50 p-4">
+              <div className="text-sm text-slate-400">当前资金</div>
+              <input
+                type="number"
+                min="0"
+                value={enemyMoney}
+                onChange={(event) => setEnemyMoney(clampMoney(event.target.value))}
+                className="mt-3 w-full bg-transparent text-2xl font-semibold text-white outline-none"
+              />
+            </label>
+            <label className="rounded-2xl border border-slate-800 bg-slate-950/50 p-4">
+              <div className="text-sm text-slate-400">本回合花费</div>
+              <input
+                type="number"
+                min="0"
+                value={enemySpend}
+                onChange={(event) => setEnemySpend(clampMoney(event.target.value))}
+                className="mt-3 w-full bg-transparent text-2xl font-semibold text-white outline-none"
+              />
+            </label>
+            <label className="rounded-2xl border border-slate-800 bg-slate-950/50 p-4">
+              <div className="text-sm text-slate-400">对方连败档位</div>
+              <select
+                value={enemyMeter}
+                onChange={(event) => setEnemyMeter(clampMeter(event.target.value))}
+                className="mt-3 w-full bg-transparent text-2xl font-semibold text-white outline-none"
+              >
+                {[0, 1, 2, 3, 4].map((meter) => (
+                  <option key={meter} value={meter} className="bg-slate-950">
+                    {meter} 档
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </section>
+      </div>
+
+      <div className="mt-8 grid gap-4 lg:grid-cols-2">
+        <article className="rounded-2xl border border-slate-800 bg-slate-950/60 p-5">
+          <div className="text-sm text-slate-400">我方下一把</div>
+          <div className="mt-4 grid gap-3 text-sm text-slate-300">
+            <div>
+              花费后剩余：<span className="text-white">${result.teamCarry}</span>
+            </div>
+            <div>
+              本回合奖励：<span className="text-white">${result.teamReward}</span>
+            </div>
+            <div>
+              下回合资金：<span className="text-white">${result.teamNextMoney}</span>
+            </div>
+            <div>
+              下回合档位：<span className="text-white">{result.teamNextMeter} 档</span>
+            </div>
+            <div>
+              下次输回合奖励：<span className="text-white">${result.teamNextLossReward}</span>
+            </div>
           </div>
         </article>
 
         <article className="rounded-2xl border border-slate-800 bg-slate-950/60 p-5">
-          <div className="text-sm text-slate-400">花费后剩余</div>
-          <div className="mt-3 text-3xl font-semibold text-white">${carryMoney}</div>
-          <div className="mt-2 text-sm text-slate-400">当前资金 ${resolvedMoney} - 花费 ${resolvedSpend}</div>
-        </article>
-
-        <article className="rounded-2xl border border-slate-800 bg-slate-950/60 p-5">
-          <div className="text-sm text-slate-400">下回合资金</div>
-          <div className="mt-3 text-3xl font-semibold text-white">${nextMoney}</div>
-          <div className="mt-2 text-sm text-slate-400">已包含回合奖励与额外个人奖励 ${resolvedExtraBonus}</div>
-        </article>
-
-        <article className="rounded-2xl border border-slate-800 bg-slate-950/60 p-5">
-          <div className="text-sm text-slate-400">下回合连败档位</div>
-          <div className="mt-3 text-3xl font-semibold text-white">{nextLossMeter} 档</div>
-          <div className="mt-2 text-sm text-slate-400">下一次输回合可拿 ${getLossBonus(nextLossMeter)}</div>
-        </article>
-      </div>
-
-      <div className="mt-6 flex flex-wrap gap-3">
-        <button
-          type="button"
-          onClick={applyRound}
-          className="inline-flex rounded-full border border-cyan-400/40 bg-cyan-400/10 px-5 py-2.5 text-sm font-medium text-cyan-200 transition hover:bg-cyan-400/20"
-        >
-          应用这一回合
-        </button>
-      </div>
-
-      <div className="mt-8 rounded-2xl border border-slate-800 bg-slate-950/40 p-5">
-        <div className="text-lg font-semibold text-white">最近模拟记录</div>
-        {history.length === 0 ? (
-          <p className="mt-3 text-sm leading-7 text-slate-400">还没有记录。先设置一组参数，再点“应用这一回合”就能连续模拟真实对局。</p>
-        ) : (
-          <div className="mt-4 space-y-3">
-            {history.map((entry) => (
-              <article key={entry.id} className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
-                <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
-                  <div className="text-sm font-medium text-white">
-                    第 {entry.round} 次模拟：{entry.outcomeLabel}
-                  </div>
-                  <div className="text-sm text-slate-400">
-                    连败档位 {entry.previousMeter} 档 → {entry.nextMeter} 档
-                  </div>
-                </div>
-                <div className="mt-3 grid gap-2 text-sm text-slate-300 lg:grid-cols-4">
-                  <div>起始资金：${entry.startMoney}</div>
-                  <div>本回合花费：${entry.spend}</div>
-                  <div>回合奖励：${entry.reward} + 额外 ${entry.extraBonus}</div>
-                  <div>下回合资金：${entry.nextMoney}</div>
-                </div>
-              </article>
-            ))}
+          <div className="text-sm text-slate-400">对方下一把</div>
+          <div className="mt-4 grid gap-3 text-sm text-slate-300">
+            <div>
+              花费后剩余：<span className="text-white">${result.enemyCarry}</span>
+            </div>
+            <div>
+              本回合奖励：<span className="text-white">${result.enemyReward}</span>
+            </div>
+            <div>
+              下回合资金：<span className="text-white">${result.enemyNextMoney}</span>
+            </div>
+            <div>
+              下回合档位：<span className="text-white">{result.enemyNextMeter} 档</span>
+            </div>
+            <div>
+              下次输回合奖励：<span className="text-white">${result.enemyNextLossReward}</span>
+            </div>
           </div>
-        )}
+        </article>
       </div>
     </section>
   );

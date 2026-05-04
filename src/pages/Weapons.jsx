@@ -21,7 +21,6 @@ export function Weapons() {
       <section className="grid gap-5 xl:grid-cols-2">
         {weaponCategories.map((category) => (
           <article key={category.id} className="rounded-3xl border border-slate-800 bg-slate-900/70 p-6 shadow-glow">
-            <div className="text-sm uppercase tracking-[0.24em] text-slate-500">{category.title}</div>
             <h2 className="mt-4 text-2xl font-semibold text-white">{category.title}总览</h2>
             <p className="mt-3 text-sm leading-7 text-slate-300">{category.description}</p>
             <div className="mt-5 space-y-3">
@@ -56,6 +55,10 @@ export function Weapons() {
                       <div>
                         <span className="text-slate-500">精准射击距离：</span>
                         <span className="text-white">{weapon.accurateRange}</span>
+                      </div>
+                      <div>
+                        <span className="text-slate-500">持枪时移动速度：</span>
+                        <span className="text-white">{weapon.moveSpeed}</span>
                       </div>
                       <div>
                         <span className="text-slate-500">近距离有头甲击杀：</span>

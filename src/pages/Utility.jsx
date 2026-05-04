@@ -23,7 +23,16 @@ export function Utility() {
               <div className="mt-1 text-sm text-cyan-300">{item.short}</div>
             </div>
             <div className="text-sm font-medium text-white">{item.price}</div>
-            <div className="text-sm leading-7 text-slate-300">{item.role}</div>
+            <div>
+              <ul className="space-y-2 text-sm leading-6 text-slate-300">
+                {item.rolePoints.map((point) => (
+                  <li key={point} className="flex items-start gap-2">
+                    <span className="mt-2 h-1.5 w-1.5 rounded-full bg-cyan-300" />
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
             <div className="text-sm leading-7 text-slate-300">{item.airTime}</div>
             <div className="text-sm leading-7 text-slate-300">{item.duration}</div>
           </article>
