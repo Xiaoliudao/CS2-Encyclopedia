@@ -40,9 +40,4 @@ export const quickLinks = [
     description: "聚焦急停、对枪、压枪和搜点等核心机制。",
     path: "/mechanics",
   },
-  {
-    title: "战术",
-    description: "从默认、转点到残局沟通，搭建团队执行框架。",
-    path: "/strategy",
-  },
 ];

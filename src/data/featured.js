@@ -18,18 +18,13 @@ export const featuredArticles = [
 
 export const esportsCards = [
   {
-    label: "观赛重点",
-    title: "先看地图池，再看战队风格",
-    description: "理解一支队伍的擅长地图和默认节奏，会比只看比分更容易看懂比赛走势。",
+    label: "观赛建议",
+    title: "关注小地图与开局布置",
+    description: "先看 T 和 CT 开局怎么分配人手、怎么占领地图，这会直接决定回合前期的节奏。",
   },
   {
-    label: "战术观察",
-    title: "留意默认阶段的信息交换",
-    description: "职业比赛里很多关键变化都发生在默认前 40 秒，而不是最后的爆弹时刻。",
-  },
-  {
-    label: "学习方式",
-    title: "把职业回合拆成可复用思路",
-    description: "不要只记住结果，重点看控图顺序、道具时机和残局沟通是怎么形成的。",
+    label: "观赛建议",
+    title: "关注经济与枪械购买",
+    description: "看双方当前经济和枪械选择，更容易判断这一回合是长枪局、半起局还是纯 ECO。",
   },
 ];

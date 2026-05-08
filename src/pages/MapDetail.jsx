@@ -1,10 +1,11 @@
 import { Link, useParams } from "react-router-dom";
+import { MapMinimap } from "../components/MapMinimap";
 import { PageHero } from "../components/PageHero";
-import { activeDutyMaps } from "../data/maps";
+import { mapsDirectory } from "../data/maps";
 
 export function MapDetail() {
   const { slug } = useParams();
-  const map = activeDutyMaps.find((item) => item.slug === slug);
+  const map = mapsDirectory.find((item) => item.slug === slug);
 
   if (!map) {
     return (
@@ -47,6 +48,7 @@ export function MapDetail() {
           </div>
         </article>
       </section>
+      {map.minimap ? <div className="mt-6"><MapMinimap title={map.name} src={map.minimap} /></div> : null}
       <Link
         to="/maps"
         className="inline-flex w-fit rounded-full border border-slate-700 bg-slate-950/60 px-4 py-2 text-sm text-slate-200 transition hover:border-slate-600 hover:text-white"

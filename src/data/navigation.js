@@ -5,6 +5,4 @@ export const navigationItems = [
   { path: "/utility", label: "道具" },
   { path: "/economy", label: "经济" },
   { path: "/mechanics", label: "机制" },
-  { path: "/strategy", label: "战术" },
-  { path: "/esports", label: "赛事" },
 ];

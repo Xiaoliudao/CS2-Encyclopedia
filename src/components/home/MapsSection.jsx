@@ -7,7 +7,7 @@ export function MapsSection({ title, description, cards, moreLink }) {
         <div>
           <p className="text-sm uppercase tracking-[0.24em] text-slate-500">地图模块</p>
           <h2 className="mt-2 text-3xl font-semibold text-white">{title}</h2>
-          <p className="mt-2 max-w-3xl text-sm leading-7 text-slate-300">{description}</p>
+          {description ? <p className="mt-2 max-w-3xl text-sm leading-7 text-slate-300">{description}</p> : null}
         </div>
         <Link
           to={moreLink.path}
