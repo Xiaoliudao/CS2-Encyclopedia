@@ -132,7 +132,7 @@ export function MapMinimap({ title, layers }) {
                     isActive ? "opacity-100 saturate-100" : "opacity-0 saturate-50"
                   }`}
                   style={{
-                    clipPath: "inset(0 0 3px 0)",
+                    clipPath: "inset(0 4px 3px 4px)",
                     filter: isActive ? "brightness(1)" : "brightness(0.92)",
                   }}
                   loading="lazy"
