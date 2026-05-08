@@ -39,13 +39,7 @@ function LayersIcon() {
 }
 
 export function MapMinimap({ title, layers }) {
-  const normalizedLayers = useMemo(() => {
-    if (Array.isArray(layers) && layers.length > 0) {
-      return layers;
-    }
-
-    return [];
-  }, [layers]);
+  const normalizedLayers = useMemo(() => (Array.isArray(layers) ? layers.filter(Boolean) : []), [layers]);
   const [scale, setScale] = useState(1);
   const [activeLayerId, setActiveLayerId] = useState(normalizedLayers[0]?.id ?? "");
   const [showLayerPanel, setShowLayerPanel] = useState(false);
@@ -101,9 +95,7 @@ export function MapMinimap({ title, layers }) {
                     type="button"
                     onClick={() => selectLayer(layer.id)}
                     className={`rounded-full px-4 py-2 text-sm transition ${
-                      isActive
-                        ? "bg-cyan-400/15 text-cyan-200"
-                        : "text-slate-300 hover:text-white"
+                      isActive ? "bg-cyan-400/15 text-cyan-200" : "text-slate-300 hover:text-white"
                     }`}
                   >
                     {layer.label}
@@ -123,17 +115,32 @@ export function MapMinimap({ title, layers }) {
       </div>
 
       <div className="relative mt-5 overflow-hidden rounded-2xl border border-slate-800 bg-[#161922]">
-        <div className="flex min-h-[720px] items-center justify-center overflow-hidden p-8">
-          {activeLayer ? (
-            <img
-              src={activeLayer.src}
-              alt={`${title}${activeLayer.label}`}
-              className="max-h-[640px] w-auto max-w-full select-none object-contain transition-transform duration-200"
-              style={{ transform: `scale(${scale})`, transformOrigin: "center center" }}
-              loading="lazy"
-              draggable="false"
-            />
-          ) : null}
+        <div className="relative flex min-h-[720px] items-center justify-center overflow-hidden p-8">
+          <div
+            className="relative flex h-[640px] w-full items-center justify-center overflow-hidden"
+            style={{ transform: `scale(${scale})`, transformOrigin: "center center" }}
+          >
+            {normalizedLayers.map((layer) => {
+              const isActive = layer.id === activeLayer?.id;
+
+              return (
+                <img
+                  key={layer.id}
+                  src={layer.src}
+                  alt={`${title}${layer.label}`}
+                  className={`absolute inset-0 m-auto block max-h-full max-w-full select-none object-contain transition-all duration-500 ease-out ${
+                    isActive ? "opacity-100 saturate-100" : "opacity-0 saturate-50"
+                  }`}
+                  style={{
+                    clipPath: "inset(0 0 3px 0)",
+                    filter: isActive ? "brightness(1)" : "brightness(0.92)",
+                  }}
+                  loading="lazy"
+                  draggable="false"
+                />
+              );
+            })}
+          </div>
         </div>
 
         <div className="absolute left-5 top-5 flex flex-wrap items-center gap-3">
@@ -181,9 +188,7 @@ export function MapMinimap({ title, layers }) {
                         type="button"
                         onClick={() => selectLayer(layer.id)}
                         className={`px-4 py-3 text-left text-sm transition ${
-                          isActive
-                            ? "bg-cyan-400/10 text-cyan-200"
-                            : "text-slate-200 hover:bg-slate-800"
+                          isActive ? "bg-cyan-400/10 text-cyan-200" : "text-slate-200 hover:bg-slate-800"
                         }`}
                       >
                         {layer.label}

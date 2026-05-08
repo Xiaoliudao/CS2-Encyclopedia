@@ -12,7 +12,7 @@ export function HeroSection({ stats }) {
               GO学长的第一个中文CS2知识库
             </h1>
             <p className="max-w-2xl text-base leading-8 text-slate-300 lg:text-lg">
-              围绕地图、武器、道具、经济、机制、战术与赛事七大模块，快速查阅重点内容。
+              围绕地图、武器、经济与机制四大核心模块，快速查阅重点内容。
             </p>
           </div>
         </div>

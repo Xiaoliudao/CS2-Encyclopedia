@@ -6,6 +6,58 @@ const sideLabelMap = {
 
 const weaponImageBase = "https://s-stats-platform-cdn.op.gg/cs2/images/econ/weapons/base_weapons";
 
+function getDefaultKillReward({ categoryId, slug, detailType }) {
+  if (detailType === "utility") {
+    return "-";
+  }
+
+  if (categoryId === "pistols") {
+    return "$300";
+  }
+
+  if (categoryId === "smgs") {
+    return "$600";
+  }
+
+  if (categoryId === "heavy") {
+    if (["nova", "xm1014", "mag-7", "sawed-off"].includes(slug)) {
+      return "$900";
+    }
+
+    return "$300";
+  }
+
+  if (categoryId === "rifles") {
+    return slug === "awp" ? "$100" : "$300";
+  }
+
+  if (categoryId === "equipment") {
+    if (slug === "knife") {
+      return "$1500";
+    }
+
+    if (slug === "zeus-x27") {
+      return "$0";
+    }
+
+    return "-";
+  }
+
+  return "-";
+}
+
+function getDefaultPenetration({ categoryId, detailType }) {
+  if (detailType === "utility") {
+    return "不可穿墙";
+  }
+
+  if (["pistols", "smgs", "heavy", "rifles"].includes(categoryId)) {
+    return "可穿墙";
+  }
+
+  return "不可穿墙";
+}
+
 function createDamageTable(helmetNote) {
   return [
     { area: "头部", noArmor: "待补充", armor: helmetNote === "是" ? "可击杀" : "不可击杀" },
@@ -27,8 +79,8 @@ function createWeapon({
   image,
   categoryId,
   fireMode = "半自动",
-  killReward = "待补充",
-  penetration = "待补充",
+  killReward,
+  penetration,
   baseDamage = "待补充",
   magazine = "待补充",
   rateOfFire = "待补充",
@@ -51,8 +103,8 @@ function createWeapon({
     image,
     categoryId,
     fireMode,
-    killReward,
-    penetration,
+    killReward: killReward ?? getDefaultKillReward({ categoryId, slug, detailType }),
+    penetration: penetration ?? getDefaultPenetration({ categoryId, detailType }),
     baseDamage,
     magazine,
     rateOfFire,
@@ -88,7 +140,7 @@ function createUtility({
     categoryId: "grenades",
     fireMode: "投掷",
     killReward: "-",
-    penetration: "-",
+    penetration: "不可穿墙",
     baseDamage: title === "高爆手雷" ? "按爆点距离结算" : "-",
     magazine: "1 枚",
     rateOfFire: "-",
@@ -691,15 +743,75 @@ export const weapons = [
     title: "刀",
     side: "both",
     price: "$0",
-    reserve: "- | -",
+    reserve: "-",
     accurateRange: "-",
     moveSpeed: "250 u/s",
-    role: "近战武器，左右键有不同攻击动作和伤害。",
-    helmetNote: "否",
+    role: "近战武器，左右键有不同攻击动作和伤害；背身时重刀可以直接击杀。",
+    helmetNote: "是",
     image: `${weaponImageBase}/weapon_knife_png.png`,
     categoryId: "equipment",
     fireMode: "近战",
     magazine: "-",
+  }),
+  createWeapon({
+    slug: "c4-bomb",
+    title: "C4 炸弹",
+    side: "t",
+    price: "$0",
+    reserve: "1 | 0",
+    accurateRange: "-",
+    moveSpeed: "250 u/s",
+    role: "匪方回合目标物，用于安包并强制守方在限定时间内完成拆包。",
+    helmetNote: "-",
+    image: `${weaponImageBase}/weapon_c4_png.png`,
+    categoryId: "equipment",
+    fireMode: "安放",
+    killReward: "-",
+    penetration: "不可穿墙",
+    baseDamage: "按爆心距离结算",
+    magazine: "1 个",
+    rateOfFire: "-",
+    bodyDamageTable: null,
+  }),
+  createWeapon({
+    slug: "armor-helmet",
+    title: "防弹背心 & 头盔",
+    side: "both",
+    price: "$650",
+    reserve: "-",
+    accurateRange: "-",
+    moveSpeed: "不影响",
+    role: "最基础的防具购买项，用于减少子弹伤害并让多数武器无法一枪爆头。",
+    helmetNote: "-",
+    image: "https://s-stats-platform-cdn.op.gg/cs2/images/custom/equipments/assaultsuit.png",
+    categoryId: "equipment",
+    fireMode: "被动防具",
+    killReward: "-",
+    penetration: "不可穿墙",
+    baseDamage: "-",
+    magazine: "-",
+    rateOfFire: "-",
+    bodyDamageTable: null,
+  }),
+  createWeapon({
+    slug: "defuse-kit",
+    title: "拆弹器",
+    side: "ct",
+    price: "$400",
+    reserve: "1 | 0",
+    accurateRange: "-",
+    moveSpeed: "不影响",
+    role: "警方拆包工具，可把拆包时间从 10 秒缩短到 5 秒，是长枪局常见装备。",
+    helmetNote: "-",
+    image: "https://s-stats-platform-cdn.op.gg/cs2/images/custom/equipments/defuse-kit.png",
+    categoryId: "equipment",
+    fireMode: "拆包辅助",
+    killReward: "-",
+    penetration: "不可穿墙",
+    baseDamage: "-",
+    magazine: "1 个",
+    rateOfFire: "-",
+    bodyDamageTable: null,
   }),
 ];
 

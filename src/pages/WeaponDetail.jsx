@@ -1,6 +1,8 @@
 import { Link, useParams } from "react-router-dom";
 import { PageHero } from "../components/PageHero";
+import { WeaponPracticeSection } from "../components/WeaponPracticeSection";
 import { getWeaponBySlug, getWeaponCategoryTitle } from "../data/weapons";
+import { getWeaponPracticeProfile } from "../data/weaponPractice";
 
 function statRows(weapon) {
   return [
@@ -8,7 +10,6 @@ function statRows(weapon) {
     { label: "使用方", value: weapon.sideLabel },
     { label: "价格", value: weapon.price },
     { label: "击杀奖励", value: weapon.killReward },
-    { label: "基础伤害", value: weapon.baseDamage },
     { label: "穿墙", value: weapon.penetration },
     { label: "射击模式", value: weapon.fireMode },
     { label: "弹夹", value: weapon.magazine },
@@ -56,6 +57,7 @@ function UtilitySection({ weapon }) {
 export function WeaponDetail() {
   const { slug } = useParams();
   const weapon = getWeaponBySlug(slug);
+  const practiceProfile = getWeaponPracticeProfile(weapon);
 
   if (!weapon) {
     return (
@@ -125,27 +127,7 @@ export function WeaponDetail() {
 
       <UtilitySection weapon={weapon} />
 
-      {weapon.bodyDamageTable ? (
-        <section className="mt-6 rounded-3xl border border-slate-800 bg-slate-900/70 p-6 shadow-glow">
-          <h2 className="text-3xl font-semibold text-white">命中部位伤害</h2>
-          <div className="mt-5 overflow-hidden rounded-2xl border border-slate-800">
-            <div className="grid grid-cols-3 border-b border-slate-800 bg-slate-950/70">
-              <div className="px-5 py-4 text-sm font-medium text-slate-300">命中部位</div>
-              <div className="border-l border-slate-800 px-5 py-4 text-sm font-medium text-slate-300">无护甲</div>
-              <div className="border-l border-slate-800 px-5 py-4 text-sm font-medium text-slate-300">有护甲</div>
-            </div>
-            <div className="divide-y divide-slate-800">
-              {weapon.bodyDamageTable.map((row) => (
-                <div key={row.area} className="grid grid-cols-3">
-                  <div className="px-5 py-4 text-sm text-white">{row.area}</div>
-                  <div className="border-l border-slate-800 px-5 py-4 text-sm text-slate-300">{row.noArmor}</div>
-                  <div className="border-l border-slate-800 px-5 py-4 text-sm text-slate-300">{row.armor}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      ) : null}
+      <WeaponPracticeSection weapon={weapon} profile={practiceProfile} />
 
       <Link
         to="/weapons"

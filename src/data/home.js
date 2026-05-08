@@ -1,5 +1,5 @@
 export const heroStats = [
-  { value: "7", label: "核心模块" },
+  { value: "4", label: "核心模块" },
   { value: "工具区", label: "内容导向" },
 ];
 
@@ -23,11 +23,6 @@ export const quickLinks = [
     title: "武器",
     description: "了解常见枪械定位与回合中的购买选择。",
     path: "/weapons",
-  },
-  {
-    title: "道具",
-    description: "围绕烟、闪、火、雷建立更清晰的配合思路。",
-    path: "/weapons?category=grenades",
   },
   {
     title: "经济",
