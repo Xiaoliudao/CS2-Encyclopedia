@@ -1,5 +1,6 @@
+import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { PageHero } from "../components/PageHero";
-import { ToggleItem } from "../components/ToggleItem";
 import { weaponCategories, weaponPageSummary } from "../data/weapons";
 
 function sideBadgeClass(side) {
@@ -15,68 +16,77 @@ function sideBadgeClass(side) {
 }
 
 export function Weapons() {
+  const [activeCategoryId, setActiveCategoryId] = useState(weaponCategories[0]?.id ?? "pistols");
+
+  const activeCategory = useMemo(
+    () => weaponCategories.find((category) => category.id === activeCategoryId) ?? weaponCategories[0],
+    [activeCategoryId],
+  );
+
   return (
     <>
       <PageHero eyebrow="武器页面" title={weaponPageSummary.title} description={weaponPageSummary.description} />
-      <section className="grid gap-5 xl:grid-cols-2">
-        {weaponCategories.map((category) => (
-          <article key={category.id} className="rounded-3xl border border-slate-800 bg-slate-900/70 p-6 shadow-glow">
-            <h2 className="mt-4 text-2xl font-semibold text-white">{category.title}总览</h2>
-            <p className="mt-3 text-sm leading-7 text-slate-300">{category.description}</p>
-            <div className="mt-5 space-y-3">
-              {category.weapons.map((weapon) => (
-                <ToggleItem
-                  key={weapon.title}
-                  title={
-                    <>
-                      <span>{weapon.title}</span>
-                      <span
-                        className={[
-                          "inline-flex rounded-full border px-2.5 py-0.5 text-xs font-medium lowercase",
-                          sideBadgeClass(weapon.side),
-                        ].join(" ")}
-                      >
-                        {weapon.side}
-                      </span>
-                    </>
-                  }
+
+      <section className="rounded-3xl border border-slate-800 bg-slate-900/70 p-6 shadow-glow">
+        <div className="overflow-x-auto">
+          <div className="flex min-w-max gap-2 border-b border-slate-800 pb-4">
+            {weaponCategories.map((category) => {
+              const active = category.id === activeCategoryId;
+
+              return (
+                <button
+                  key={category.id}
+                  type="button"
+                  onClick={() => setActiveCategoryId(category.id)}
+                  className={[
+                    "rounded-full border px-4 py-2 text-sm font-medium transition",
+                    active
+                      ? "border-cyan-400/40 bg-cyan-400/10 text-cyan-200"
+                      : "border-slate-700 bg-slate-950/60 text-slate-300 hover:border-slate-500 hover:text-white",
+                  ].join(" ")}
                 >
-                  <div className="space-y-3">
-                    <div>{weapon.role}</div>
-                    <div className="grid gap-2 text-sm text-slate-300">
-                      <div>
-                        <span className="text-slate-500">价格：</span>
-                        <span className="text-white">{weapon.price}</span>
-                      </div>
-                      <div>
-                        <span className="text-slate-500">备弹：</span>
-                        <span className="text-white">{weapon.reserve}</span>
-                      </div>
-                      <div>
-                        <span className="text-slate-500">精准射击距离：</span>
-                        <span className="text-white">{weapon.accurateRange}</span>
-                      </div>
-                      <div>
-                        <span className="text-slate-500">持枪时移动速度：</span>
-                        <span className="text-white">{weapon.moveSpeed}</span>
-                      </div>
-                      <div>
-                        <span className="text-slate-500">近距离有头甲击杀：</span>
-                        <span className="text-white">{weapon.helmetNote}</span>
-                      </div>
-                      {weapon.damageNote ? (
-                        <div>
-                          <span className="text-slate-500">补充说明：</span>
-                          <span className="text-white">{weapon.damageNote}</span>
-                        </div>
-                      ) : null}
-                    </div>
-                  </div>
-                </ToggleItem>
-              ))}
-            </div>
-          </article>
-        ))}
+                  {category.title}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <div className="text-sm text-slate-400">分类：{activeCategory.title}</div>
+            <h2 className="mt-2 text-3xl font-semibold text-white">{activeCategory.title}总览</h2>
+            <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-300">{activeCategory.description}</p>
+          </div>
+        </div>
+
+        <div className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+          {activeCategory.weapons.map((weapon) => (
+            <Link
+              key={weapon.slug}
+              to={`/weapons/${weapon.slug}`}
+              className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-950/60 transition hover:-translate-y-1 hover:border-cyan-400/30"
+            >
+              <div className="flex h-[220px] items-center justify-center bg-slate-900/90 p-6">
+                <img
+                  src={weapon.image}
+                  alt={weapon.title}
+                  className="max-h-full w-full object-contain transition duration-300 hover:scale-[1.03]"
+                  loading="lazy"
+                />
+              </div>
+              <div className="border-t border-slate-800 px-4 py-4">
+                <div className="flex items-center gap-2">
+                  <h3 className="line-clamp-1 text-xl font-semibold text-white">{weapon.title}</h3>
+                  <span className={["inline-flex rounded-full border px-2.5 py-0.5 text-xs font-medium lowercase", sideBadgeClass(weapon.side)].join(" ")}>
+                    {weapon.side}
+                  </span>
+                </div>
+                <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-300">{weapon.role}</p>
+              </div>
+            </Link>
+          ))}
+        </div>
       </section>
     </>
   );
