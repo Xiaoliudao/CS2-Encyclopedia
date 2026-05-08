@@ -5,7 +5,6 @@ import { Home } from "../pages/Home";
 import { MapDetail } from "../pages/MapDetail";
 import { Maps } from "../pages/Maps";
 import { Mechanics } from "../pages/Mechanics";
-import { Utility } from "../pages/Utility";
 import { WeaponDetail } from "../pages/WeaponDetail";
 import { Weapons } from "../pages/Weapons";
 
@@ -19,7 +18,6 @@ export const router = createBrowserRouter([
       { path: "maps/:slug", element: <MapDetail /> },
       { path: "weapons", element: <Weapons /> },
       { path: "weapons/:slug", element: <WeaponDetail /> },
-      { path: "utility", element: <Utility /> },
       { path: "economy", element: <Economy /> },
       { path: "mechanics", element: <Mechanics /> },
     ],

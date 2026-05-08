@@ -1,5 +1,4 @@
-import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { PageHero } from "../components/PageHero";
 import { weaponCategories, weaponPageSummary } from "../data/weapons";
 
@@ -16,12 +15,14 @@ function sideBadgeClass(side) {
 }
 
 export function Weapons() {
-  const [activeCategoryId, setActiveCategoryId] = useState(weaponCategories[0]?.id ?? "pistols");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedCategoryId = searchParams.get("category");
+  const activeCategory =
+    weaponCategories.find((category) => category.id === requestedCategoryId) ?? weaponCategories[0];
 
-  const activeCategory = useMemo(
-    () => weaponCategories.find((category) => category.id === activeCategoryId) ?? weaponCategories[0],
-    [activeCategoryId],
-  );
+  function handleCategoryChange(categoryId) {
+    setSearchParams({ category: categoryId });
+  }
 
   return (
     <>
@@ -31,13 +32,13 @@ export function Weapons() {
         <div className="overflow-x-auto">
           <div className="flex min-w-max gap-2 border-b border-slate-800 pb-4">
             {weaponCategories.map((category) => {
-              const active = category.id === activeCategoryId;
+              const active = category.id === activeCategory.id;
 
               return (
                 <button
                   key={category.id}
                   type="button"
-                  onClick={() => setActiveCategoryId(category.id)}
+                  onClick={() => handleCategoryChange(category.id)}
                   className={[
                     "rounded-full border px-4 py-2 text-sm font-medium transition",
                     active
@@ -54,8 +55,7 @@ export function Weapons() {
 
         <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <div className="text-sm text-slate-400">分类：{activeCategory.title}</div>
-            <h2 className="mt-2 text-3xl font-semibold text-white">{activeCategory.title}总览</h2>
+            <h2 className="text-3xl font-semibold text-white">{activeCategory.title}总览</h2>
             <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-300">{activeCategory.description}</p>
           </div>
         </div>
@@ -78,7 +78,12 @@ export function Weapons() {
               <div className="border-t border-slate-800 px-4 py-4">
                 <div className="flex items-center gap-2">
                   <h3 className="line-clamp-1 text-xl font-semibold text-white">{weapon.title}</h3>
-                  <span className={["inline-flex rounded-full border px-2.5 py-0.5 text-xs font-medium lowercase", sideBadgeClass(weapon.side)].join(" ")}>
+                  <span
+                    className={[
+                      "inline-flex rounded-full border px-2.5 py-0.5 text-xs font-medium lowercase",
+                      sideBadgeClass(weapon.side),
+                    ].join(" ")}
+                  >
                     {weapon.side}
                   </span>
                 </div>

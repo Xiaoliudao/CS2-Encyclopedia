@@ -48,7 +48,11 @@ export function MapDetail() {
           </div>
         </article>
       </section>
-      {map.minimap ? <div className="mt-6"><MapMinimap title={map.name} src={map.minimap} /></div> : null}
+      {map.minimapLayers ? (
+        <div className="mt-6">
+          <MapMinimap title={map.name} layers={map.minimapLayers} />
+        </div>
+      ) : null}
       <Link
         to="/maps"
         className="inline-flex w-fit rounded-full border border-slate-700 bg-slate-950/60 px-4 py-2 text-sm text-slate-200 transition hover:border-slate-600 hover:text-white"

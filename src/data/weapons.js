@@ -5,7 +5,15 @@ const sideLabelMap = {
 };
 
 const weaponImageBase = "https://s-stats-platform-cdn.op.gg/cs2/images/econ/weapons/base_weapons";
-const equipmentImageBase = "https://s-stats-platform-cdn.op.gg/cs2/images/custom/equipments";
+
+function createDamageTable(helmetNote) {
+  return [
+    { area: "头部", noArmor: "待补充", armor: helmetNote === "是" ? "可击杀" : "不可击杀" },
+    { area: "胸部/手臂", noArmor: "待补充", armor: "待补充" },
+    { area: "腹部", noArmor: "待补充", armor: "待补充" },
+    { area: "腿部", noArmor: "待补充", armor: "待补充" },
+  ];
+}
 
 function createWeapon({
   slug,
@@ -16,18 +24,19 @@ function createWeapon({
   accurateRange,
   moveSpeed,
   role,
-  helmetNote,
-  damageNote,
   image,
   categoryId,
-  categoryTitle,
   fireMode = "半自动",
   killReward = "待补充",
   penetration = "待补充",
   baseDamage = "待补充",
   magazine = "待补充",
   rateOfFire = "待补充",
+  helmetNote = "否",
+  damageNote = "",
   bodyDamageTable,
+  detailType = "weapon",
+  utilityInfo,
 }) {
   return {
     slug,
@@ -39,39 +48,75 @@ function createWeapon({
     accurateRange,
     moveSpeed,
     role,
-    helmetNote,
-    damageNote,
     image,
     categoryId,
-    categoryTitle,
     fireMode,
     killReward,
     penetration,
     baseDamage,
     magazine,
     rateOfFire,
-    bodyDamageTable:
-      bodyDamageTable ?? [
-        { area: "头部", noArmor: "待补充", armor: helmetNote === "是" ? "可击杀" : "不可击杀" },
-        { area: "胸部/手臂", noArmor: "待补充", armor: "待补充" },
-        { area: "腹部", noArmor: "待补充", armor: "待补充" },
-        { area: "腿部", noArmor: "待补充", armor: "待补充" },
-      ],
+    helmetNote,
+    damageNote,
+    detailType,
+    utilityInfo,
+    bodyDamageTable: bodyDamageTable ?? (detailType === "utility" ? null : createDamageTable(helmetNote)),
   };
+}
+
+function createUtility({
+  slug,
+  title,
+  side,
+  price,
+  role,
+  image,
+  rolePoints,
+  airTime,
+  duration,
+}) {
+  return createWeapon({
+    slug,
+    title,
+    side,
+    price,
+    reserve: "1 | 0",
+    accurateRange: "-",
+    moveSpeed: "250 u/s",
+    role,
+    image,
+    categoryId: "grenades",
+    fireMode: "投掷",
+    killReward: "-",
+    penetration: "-",
+    baseDamage: title === "高爆手雷" ? "按爆点距离结算" : "-",
+    magazine: "1 枚",
+    rateOfFire: "-",
+    helmetNote: "-",
+    detailType: "utility",
+    utilityInfo: {
+      rolePoints,
+      airTime,
+      duration,
+    },
+  });
 }
 
 export const weaponPageSummary = {
   title: "武器",
-  description: "按分类查看武器卡片，点击后进入单武器详情页，集中整理价格、备弹、基础参数和命中伤害表。",
+  description: "按分类查看武器与投掷物卡片，点击后进入各自详情页，集中整理价格、备弹、基础参数和实战说明。",
 };
 
-export const weaponCategoryTabs = [
-  { id: "pistols", title: "手枪" },
-  { id: "smgs", title: "冲锋枪" },
-  { id: "heavy", title: "重型武器" },
-  { id: "rifles", title: "步枪" },
-  { id: "equipment", title: "装备" },
+const categoryMeta = [
+  { id: "pistols", title: "手枪", description: "处理开局、半起和强起里最常见的副武器选择。" },
+  { id: "smgs", title: "冲锋枪", description: "适合第二回合滚经济、近距离压制和高机动推进。" },
+  { id: "heavy", title: "重型武器", description: "包含霰弹枪与机枪，偏向守点、近战和持续火力。" },
+  { id: "rifles", title: "步枪", description: "主战枪械的核心区，覆盖默认局和长枪局的大部分购买逻辑。" },
+  { id: "grenades", title: "投掷物", description: "把烟、闪、火、雷和诱饵弹统一收进武器体系里，便于按件查看。" },
+  { id: "equipment", title: "装备", description: "包括刀和电击枪这类特殊装备。" },
 ];
+
+const categoryTitleMap = Object.fromEntries(categoryMeta.map((category) => [category.id, category.title]));
 
 export const weapons = [
   createWeapon({
@@ -82,11 +127,10 @@ export const weapons = [
     reserve: "20 | 2",
     accurateRange: "20.1m",
     moveSpeed: "240 u/s",
-    role: "匪徒默认手枪，适合近距离连点与补枪。",
+    role: "匪方默认手枪，适合近距离连点与补枪。",
     helmetNote: "否",
     image: `${weaponImageBase}/weapon_glock_png.png`,
     categoryId: "pistols",
-    categoryTitle: "手枪",
     magazine: "20 发",
     fireMode: "半自动 / 三连发",
   }),
@@ -98,11 +142,10 @@ export const weapons = [
     reserve: "12 | 2",
     accurateRange: "22m",
     moveSpeed: "240 u/s",
-    role: "警家默认静音手枪，强调首发准确与中远距离点射。",
+    role: "警方默认静音手枪，强调首发准确与中远距离点射。",
     helmetNote: "否",
     image: `${weaponImageBase}/weapon_usp_silencer_png.png`,
     categoryId: "pistols",
-    categoryTitle: "手枪",
     magazine: "12 发",
   }),
   createWeapon({
@@ -113,11 +156,10 @@ export const weapons = [
     reserve: "13 | 4",
     accurateRange: "22m",
     moveSpeed: "240 u/s",
-    role: "另一把警家默认手枪，容错更高。",
+    role: "另一把警方默认手枪，容错更高。",
     helmetNote: "否",
     image: `${weaponImageBase}/weapon_hkp2000_png.png`,
     categoryId: "pistols",
-    categoryTitle: "手枪",
     magazine: "13 发",
   }),
   createWeapon({
@@ -132,7 +174,6 @@ export const weapons = [
     helmetNote: "否",
     image: `${weaponImageBase}/weapon_elite_png.png`,
     categoryId: "pistols",
-    categoryTitle: "手枪",
     magazine: "30 发",
   }),
   createWeapon({
@@ -147,7 +188,6 @@ export const weapons = [
     helmetNote: "否",
     image: `${weaponImageBase}/weapon_p250_png.png`,
     categoryId: "pistols",
-    categoryTitle: "手枪",
     magazine: "13 发",
   }),
   createWeapon({
@@ -158,11 +198,10 @@ export const weapons = [
     reserve: "20 | 2",
     accurateRange: "14m",
     moveSpeed: "240 u/s",
-    role: "警家高穿甲手枪，近中距离很有威胁。",
+    role: "警方高穿甲手枪，近中距离很有威胁。",
     helmetNote: "是",
     image: `${weaponImageBase}/weapon_fiveseven_png.png`,
     categoryId: "pistols",
-    categoryTitle: "手枪",
     magazine: "20 发",
   }),
   createWeapon({
@@ -173,11 +212,10 @@ export const weapons = [
     reserve: "18 | 3",
     accurateRange: "13m",
     moveSpeed: "240 u/s",
-    role: "匪家高机动强起手枪，适合贴脸和快速推进。",
+    role: "匪方高机动强起手枪，适合贴脸和快速推进。",
     helmetNote: "是",
     image: `${weaponImageBase}/weapon_tec9_png.png`,
     categoryId: "pistols",
-    categoryTitle: "手枪",
     magazine: "18 发",
   }),
   createWeapon({
@@ -188,11 +226,10 @@ export const weapons = [
     reserve: "12 | 2",
     accurateRange: "11.4m",
     moveSpeed: "240 u/s",
-    role: "自动手枪爆发高，但容错低。",
+    role: "爆发很高的自动手枪，但容错较低。",
     helmetNote: "否",
     image: `${weaponImageBase}/weapon_cz75a_png.png`,
     categoryId: "pistols",
-    categoryTitle: "手枪",
     fireMode: "全自动",
     magazine: "12 发",
   }),
@@ -208,7 +245,6 @@ export const weapons = [
     helmetNote: "是",
     image: `${weaponImageBase}/weapon_deagle_png.png`,
     categoryId: "pistols",
-    categoryTitle: "手枪",
     magazine: "7 发",
   }),
   createWeapon({
@@ -223,7 +259,6 @@ export const weapons = [
     helmetNote: "是",
     image: `${weaponImageBase}/weapon_revolver_png.png`,
     categoryId: "pistols",
-    categoryTitle: "手枪",
     magazine: "8 发",
   }),
   createWeapon({
@@ -234,11 +269,10 @@ export const weapons = [
     reserve: "30 | 3",
     accurateRange: "11m",
     moveSpeed: "240 u/s",
-    role: "匪家高机动冲锋枪，常见于强起和第二回合。",
+    role: "匪方高机动冲锋枪，常见于强起和第二回合。",
     helmetNote: "否",
     image: `${weaponImageBase}/weapon_mac10_png.png`,
     categoryId: "smgs",
-    categoryTitle: "冲锋枪",
     magazine: "30 发",
   }),
   createWeapon({
@@ -249,11 +283,10 @@ export const weapons = [
     reserve: "30 | 2",
     accurateRange: "16m",
     moveSpeed: "240 u/s",
-    role: "警家高性价比冲锋枪，近点和跳探都很常见。",
+    role: "警方高性价比冲锋枪，近点和跳探都很常见。",
     helmetNote: "否",
     image: `${weaponImageBase}/weapon_mp9_png.png`,
     categoryId: "smgs",
-    categoryTitle: "冲锋枪",
     magazine: "30 发",
   }),
   createWeapon({
@@ -268,7 +301,6 @@ export const weapons = [
     helmetNote: "否",
     image: `${weaponImageBase}/weapon_mp7_png.png`,
     categoryId: "smgs",
-    categoryTitle: "冲锋枪",
     magazine: "30 发",
   }),
   createWeapon({
@@ -283,7 +315,6 @@ export const weapons = [
     helmetNote: "否",
     image: `${weaponImageBase}/weapon_mp5sd_png.png`,
     categoryId: "smgs",
-    categoryTitle: "冲锋枪",
     magazine: "30 发",
   }),
   createWeapon({
@@ -298,7 +329,6 @@ export const weapons = [
     helmetNote: "否",
     image: `${weaponImageBase}/weapon_ump45_png.png`,
     categoryId: "smgs",
-    categoryTitle: "冲锋枪",
     magazine: "25 发",
   }),
   createWeapon({
@@ -309,11 +339,10 @@ export const weapons = [
     reserve: "50 | 2",
     accurateRange: "10m",
     moveSpeed: "230 u/s",
-    role: "高容弹高射速冲锋枪，适合近距离连续压制。",
+    role: "高容量高射速冲锋枪，适合近距离连续压制。",
     helmetNote: "否",
     image: `${weaponImageBase}/weapon_p90_png.png`,
     categoryId: "smgs",
-    categoryTitle: "冲锋枪",
     magazine: "50 发",
   }),
   createWeapon({
@@ -328,7 +357,6 @@ export const weapons = [
     helmetNote: "否",
     image: `${weaponImageBase}/weapon_bizon_png.png`,
     categoryId: "smgs",
-    categoryTitle: "冲锋枪",
     magazine: "64 发",
   }),
   createWeapon({
@@ -341,10 +369,9 @@ export const weapons = [
     moveSpeed: "220 u/s",
     role: "便宜的泵动霰弹枪，适合狭窄点位蹲守。",
     helmetNote: "是",
-    damageNote: "以下伤害按单颗弹丸计算。",
+    damageNote: "以下伤害按单颗弹丸口径理解。",
     image: `${weaponImageBase}/weapon_nova_png.png`,
     categoryId: "heavy",
-    categoryTitle: "重型武器",
     fireMode: "泵动",
     magazine: "8 发",
   }),
@@ -358,10 +385,9 @@ export const weapons = [
     moveSpeed: "215 u/s",
     role: "半自动霰弹枪，持续近战火力更强。",
     helmetNote: "是",
-    damageNote: "以下伤害按单颗弹丸计算。",
+    damageNote: "以下伤害按单颗弹丸口径理解。",
     image: `${weaponImageBase}/weapon_xm1014_png.png`,
     categoryId: "heavy",
-    categoryTitle: "重型武器",
     magazine: "7 发",
   }),
   createWeapon({
@@ -372,12 +398,11 @@ export const weapons = [
     reserve: "5 | 3",
     accurateRange: "4.6m",
     moveSpeed: "225 u/s",
-    role: "警家高爆发霰弹枪，适合卡近点。",
+    role: "警方高爆发霰弹枪，适合卡近点。",
     helmetNote: "是",
-    damageNote: "以下伤害按单颗弹丸计算。",
+    damageNote: "以下伤害按单颗弹丸口径理解。",
     image: `${weaponImageBase}/weapon_mag7_png.png`,
     categoryId: "heavy",
-    categoryTitle: "重型武器",
     fireMode: "泵动",
     magazine: "5 发",
   }),
@@ -389,12 +414,11 @@ export const weapons = [
     reserve: "7 | 32",
     accurateRange: "2.2m",
     moveSpeed: "210 u/s",
-    role: "匪家近距离高伤害霰弹枪，强调贴脸与角落埋伏。",
+    role: "匪方近距离高伤害霰弹枪，强调贴脸和角落埋伏。",
     helmetNote: "是",
-    damageNote: "以下伤害按单颗弹丸计算。",
+    damageNote: "以下伤害按单颗弹丸口径理解。",
     image: `${weaponImageBase}/weapon_sawedoff_png.png`,
     categoryId: "heavy",
-    categoryTitle: "重型武器",
     fireMode: "泵动",
     magazine: "7 发",
   }),
@@ -410,7 +434,6 @@ export const weapons = [
     helmetNote: "否",
     image: `${weaponImageBase}/weapon_m249_png.png`,
     categoryId: "heavy",
-    categoryTitle: "重型武器",
     magazine: "100 发",
   }),
   createWeapon({
@@ -425,7 +448,6 @@ export const weapons = [
     helmetNote: "否",
     image: `${weaponImageBase}/weapon_negev_png.png`,
     categoryId: "heavy",
-    categoryTitle: "重型武器",
     magazine: "150 发",
   }),
   createWeapon({
@@ -436,11 +458,10 @@ export const weapons = [
     reserve: "35 | 4",
     accurateRange: "22m",
     moveSpeed: "215 u/s",
-    role: "匪家便宜步枪，适合预算不够 AK 的回合。",
+    role: "匪方便宜步枪，适合预算不够 AK 的回合。",
     helmetNote: "否",
     image: `${weaponImageBase}/weapon_galilar_png.png`,
     categoryId: "rifles",
-    categoryTitle: "步枪",
     magazine: "35 发",
   }),
   createWeapon({
@@ -451,11 +472,10 @@ export const weapons = [
     reserve: "25 | 4",
     accurateRange: "13.2m",
     moveSpeed: "220 u/s",
-    role: "警家经济步枪，可用于半满配回合。",
+    role: "警方经济步枪，可用于半满配回合。",
     helmetNote: "否",
     image: `${weaponImageBase}/weapon_famas_png.png`,
     categoryId: "rifles",
-    categoryTitle: "步枪",
     fireMode: "全自动 / 三连发",
     magazine: "25 发",
   }),
@@ -467,11 +487,10 @@ export const weapons = [
     reserve: "30 | 3",
     accurateRange: "21.7m",
     moveSpeed: "215 u/s",
-    role: "匪家主战步枪，核心优势是头部一枪致命。",
+    role: "匪方主战步枪，核心优势是头部一枪致命。",
     helmetNote: "是",
     image: `${weaponImageBase}/weapon_ak47_png.png`,
     categoryId: "rifles",
-    categoryTitle: "步枪",
     magazine: "30 发",
   }),
   createWeapon({
@@ -482,11 +501,10 @@ export const weapons = [
     reserve: "30 | 4",
     accurateRange: "28m",
     moveSpeed: "225 u/s",
-    role: "警家标准主战步枪，射速和持续火力更好。",
+    role: "警方标准主战步枪，射速和持续火力更好。",
     helmetNote: "否",
     image: `${weaponImageBase}/weapon_m4a1_png.png`,
     categoryId: "rifles",
-    categoryTitle: "步枪",
     magazine: "30 发",
   }),
   createWeapon({
@@ -501,7 +519,6 @@ export const weapons = [
     helmetNote: "否",
     image: `${weaponImageBase}/weapon_m4a1_silencer_png.png`,
     categoryId: "rifles",
-    categoryTitle: "步枪",
     magazine: "20 发",
   }),
   createWeapon({
@@ -512,11 +529,10 @@ export const weapons = [
     reserve: "30 | 3",
     accurateRange: "35m",
     moveSpeed: "210 u/s",
-    role: "匪家带镜步枪，适合中远距离精确压制。",
+    role: "匪方带镜步枪，适合中远距离精确压制。",
     helmetNote: "是",
     image: `${weaponImageBase}/weapon_sg556_png.png`,
     categoryId: "rifles",
-    categoryTitle: "步枪",
     magazine: "30 发",
   }),
   createWeapon({
@@ -527,11 +543,10 @@ export const weapons = [
     reserve: "30 | 3",
     accurateRange: "35m",
     moveSpeed: "220 u/s",
-    role: "警家带镜步枪，适合中远距离稳定架枪。",
+    role: "警方带镜步枪，适合中远距离稳定架枪。",
     helmetNote: "是",
     image: `${weaponImageBase}/weapon_aug_png.png`,
     categoryId: "rifles",
-    categoryTitle: "步枪",
     magazine: "30 发",
   }),
   createWeapon({
@@ -546,7 +561,6 @@ export const weapons = [
     helmetNote: "是",
     image: `${weaponImageBase}/weapon_ssg08_png.png`,
     categoryId: "rifles",
-    categoryTitle: "步枪",
     magazine: "10 发",
   }),
   createWeapon({
@@ -561,7 +575,6 @@ export const weapons = [
     helmetNote: "是",
     image: `${weaponImageBase}/weapon_awp_png.png`,
     categoryId: "rifles",
-    categoryTitle: "步枪",
     magazine: "5 发",
   }),
   createWeapon({
@@ -572,11 +585,10 @@ export const weapons = [
     reserve: "20 | 2",
     accurateRange: "66m",
     moveSpeed: "215 u/s",
-    role: "匪家连狙，火力持续但价格很高。",
+    role: "匪方连狙，火力持续但价格很高。",
     helmetNote: "是",
     image: `${weaponImageBase}/weapon_g3sg1_png.png`,
     categoryId: "rifles",
-    categoryTitle: "步枪",
     magazine: "20 发",
   }),
   createWeapon({
@@ -587,12 +599,77 @@ export const weapons = [
     reserve: "20 | 2",
     accurateRange: "66m",
     moveSpeed: "215 u/s",
-    role: "警家连狙，适合架枪和连续补枪。",
+    role: "警方连狙，适合架枪和连续补枪。",
     helmetNote: "是",
     image: `${weaponImageBase}/weapon_scar20_png.png`,
     categoryId: "rifles",
-    categoryTitle: "步枪",
     magazine: "20 发",
+  }),
+  createUtility({
+    slug: "smoke-grenade",
+    title: "烟雾弹",
+    side: "both",
+    price: "$300",
+    role: "封视野、切枪线和拖节奏时最常用的投掷物。",
+    image: `${weaponImageBase}/weapon_smokegrenade_png.png`,
+    rolePoints: ["封视野", "切割枪线", "拖节奏", "制造信息差", "灭火"],
+    airTime: "落地生效，遇火秒爆。",
+    duration: "成烟 1 秒；遮蔽 17-18 秒；消散约 2 秒。",
+  }),
+  createUtility({
+    slug: "flashbang",
+    title: "闪光弹",
+    side: "both",
+    price: "$200",
+    role: "清角、进点和反清里最关键的致盲道具。",
+    image: `${weaponImageBase}/weapon_flashbang_png.png`,
+    rolePoints: ["清角", "配合拉枪", "进点", "反清", "致盲干扰"],
+    airTime: "约 1.5 秒引爆。",
+    duration: "无持续区域；致盲数秒。",
+  }),
+  createUtility({
+    slug: "molotov",
+    title: "燃烧瓶",
+    side: "t",
+    price: "$400",
+    role: "匪方用于清常规位、封路线和拖拆包的核心火道具。",
+    image: `${weaponImageBase}/weapon_molotov_png.png`,
+    rolePoints: ["清常规藏位", "封路线", "拖拆包", "可被烟雾弹熄灭", "遮盖部分脚步声"],
+    airTime: "落地铺火；约 2 秒可空爆。",
+    duration: "火焰约 7 秒。",
+  }),
+  createUtility({
+    slug: "incendiary",
+    title: "燃烧弹",
+    side: "ct",
+    price: "$500",
+    role: "警方防守拖时间与限制进攻路线的火道具。",
+    image: `${weaponImageBase}/weapon_incgrenade_png.png`,
+    rolePoints: ["防守拖时间", "反清", "限制进攻路线", "范围比匪火小", "可被烟雾弹熄灭", "遮盖部分脚步声"],
+    airTime: "落地铺火；约 2 秒可空爆。",
+    duration: "火焰约 7 秒。",
+  }),
+  createUtility({
+    slug: "he-grenade",
+    title: "高爆手雷",
+    side: "both",
+    price: "$300",
+    role: "用于补伤害、炸低血和逼迫敌人改位的爆炸型投掷物。",
+    image: `${weaponImageBase}/weapon_hegrenade_png.png`,
+    rolePoints: ["补伤害", "炸低血", "打默认位", "逼迫改位", "炸烟制造短暂黑烟", "近距离可致聋"],
+    airTime: "约 1.5 秒引爆。",
+    duration: "瞬时结算伤害。",
+  }),
+  createUtility({
+    slug: "decoy-grenade",
+    title: "诱饵弹",
+    side: "both",
+    price: "$50",
+    role: "制造假枪声和混淆信息时最便宜的干扰型投掷物。",
+    image: `${weaponImageBase}/weapon_decoy_png.png`,
+    rolePoints: ["制造假枪声", "误导雷达", "干扰听觉判断", "做假动作", "混淆残局信息"],
+    airTime: "落地后短延迟激活。",
+    duration: "激活约 15 秒，结束自爆。",
   }),
   createWeapon({
     slug: "zeus-x27",
@@ -606,7 +683,6 @@ export const weapons = [
     helmetNote: "是",
     image: `${weaponImageBase}/weapon_taser_png.png`,
     categoryId: "equipment",
-    categoryTitle: "装备",
     fireMode: "单发",
     magazine: "1 发",
   }),
@@ -622,17 +698,22 @@ export const weapons = [
     helmetNote: "否",
     image: `${weaponImageBase}/weapon_knife_png.png`,
     categoryId: "equipment",
-    categoryTitle: "装备",
     fireMode: "近战",
     magazine: "-",
   }),
 ];
 
-export const weaponCategories = weaponCategoryTabs.map((tab) => ({
-  ...tab,
-  weapons: weapons.filter((weapon) => weapon.categoryId === tab.id),
+export const weaponCategories = categoryMeta.map((category) => ({
+  ...category,
+  weapons: weapons.filter((weapon) => weapon.categoryId === category.id),
 }));
+
+export const weaponCategoryTabs = categoryMeta.map(({ id, title }) => ({ id, title }));
 
 export function getWeaponBySlug(slug) {
   return weapons.find((weapon) => weapon.slug === slug);
+}
+
+export function getWeaponCategoryTitle(categoryId) {
+  return categoryTitleMap[categoryId] ?? "未分类";
 }

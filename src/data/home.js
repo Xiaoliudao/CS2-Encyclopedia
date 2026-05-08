@@ -1,12 +1,11 @@
 export const heroStats = [
   { value: "7", label: "核心模块" },
-  { value: "工具化", label: "内容导向" },
+  { value: "工具区", label: "内容导向" },
 ];
 
 export const economyHighlight = {
   title: "经济系统是这个平台的核心模块",
-  description:
-    "这里不仅是知识说明区，也会逐步承载更实用的实战辅助能力。",
+  description: "这里不仅是知识说明区，也会逐步承载更实用的实战辅助能力。",
   tags: ["强起判断", "半起节奏", "保枪决策", "投掷物优先级"],
   cta: {
     label: "进入经济页面",
@@ -27,8 +26,8 @@ export const quickLinks = [
   },
   {
     title: "道具",
-    description: "围绕烟闪火雷建立更清晰的配合思路。",
-    path: "/utility",
+    description: "围绕烟、闪、火、雷建立更清晰的配合思路。",
+    path: "/weapons?category=grenades",
   },
   {
     title: "经济",
