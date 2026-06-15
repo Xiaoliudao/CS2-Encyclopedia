@@ -9,3 +9,40 @@ Port 4173 is in use, trying another one...
   [32m➜[39m  [1mLocal[22m:   [36mhttp://127.0.0.1:[1m4174[22m/[39m
 [2m17:37:49[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/MapMinimap.jsx, /src/styles.css[22m
 [2m17:39:47[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/MapMinimap.jsx, /src/styles.css[22m
+[2m19:18:11[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles.css, /src/pages/Weapons.jsx, /src/pages/WeaponDetail.jsx[22m
+[2m19:20:50[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles.css, /src/pages/Weapons.jsx, /src/pages/WeaponDetail.jsx[22m
+[2m19:21:06[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles.css, /src/pages/Weapons.jsx, /src/pages/WeaponDetail.jsx[22m
+[2m19:23:34[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/components/FeatureGrid.jsx[22m
+[2m19:23:34[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/components/HeroSection.jsx[22m
+[2m19:23:34[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/components/Layout.jsx[22m
+[2m19:23:34[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/components/Navbar.jsx[22m
+[2m19:23:34[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/components/PlaceholderCards.jsx[22m
+[2m19:23:34[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/components/QuickLinkCards.jsx[22m
+[2m19:23:34[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/components/home/EsportsSection.jsx[22m
+[2m19:23:34[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/components/home/FeaturedSection.jsx[22m
+[2m19:23:34[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/data/featured.js[22m
+[2m19:23:34[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/data/homepage.js[22m
+[2m19:23:34[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles.css, /src/pages/Maps.jsx[22m
+[2m19:23:34[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/pages/HomePage.jsx[22m
+[2m19:23:34[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/pages/PlaceholderPage.jsx[22m
+[2m19:26:05[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Maps.jsx, /src/styles.css[22m
+[2m19:30:39[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/WeaponPracticeSection.jsx, /src/styles.css[22m
+[2m19:34:21[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Economy.jsx, /src/styles.css[22m
+[2m19:38:06[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles.css, /src/pages/Economy.jsx, /src/components/EconomySimulator.jsx[22m
+[2m19:38:06[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/EconomySimulator.jsx, /src/styles.css[22m
+[2m19:40:05[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Economy.jsx, /src/styles.css[22m
+[2m19:42:40[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/EconomySimulator.jsx, /src/styles.css[22m
+[2m19:44:24[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Home.jsx, /src/styles.css[22m
+[2m19:46:28[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/home/QuickLinksSection.jsx, /src/styles.css[22m
+[2m19:52:20[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/EconomySimulator.jsx, /src/styles.css[22m
+[2m19:54:57[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/EconomySimulator.jsx, /src/styles.css[22m
+[2m20:33:15[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/EconomySimulator.jsx, /src/styles.css[22m
+[2m20:37:13[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/EconomySimulator.jsx, /src/styles.css[22m
+[2m20:43:00[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/EconomySimulator.jsx, /src/styles.css[22m
+[2m20:48:18[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/EconomySimulator.jsx, /src/styles.css[22m
+[2m20:53:39[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/EconomySimulator.jsx, /src/styles.css[22m
+[2m20:57:08[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/EconomySimulator.jsx, /src/styles.css[22m
+[2m21:03:47[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/layout/Layout.jsx, /src/styles.css[22m
+[2m21:03:47[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/layout/Navbar.jsx, /src/styles.css[22m
+[2m21:03:47[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/layout/Footer.jsx, /src/styles.css[22m
+[2m21:03:47[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/EconomySimulator.jsx, /src/styles.css[22m

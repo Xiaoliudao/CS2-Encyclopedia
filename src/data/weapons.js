@@ -58,6 +58,55 @@ function getDefaultPenetration({ categoryId, detailType }) {
   return "不可穿墙";
 }
 
+function getDefaultRateOfFire({ slug, detailType, fallback }) {
+  if (detailType === "utility") {
+    return "-";
+  }
+
+  const rateMap = {
+    "glock-18": "400 RPM (6.7/s)",
+    "usp-s": "352 RPM (5.9/s)",
+    p2000: "352 RPM (5.9/s)",
+    "dual-berettas": "500 RPM (8.3/s)",
+    p250: "400 RPM (6.7/s)",
+    fn57: "400 RPM (6.7/s)",
+    "tec-9": "500 RPM (8.3/s)",
+    cz75: "600 RPM (10.0/s)",
+    deagle: "267 RPM (4.5/s)",
+    r8: "150 RPM (2.5/s)",
+    "mac-10": "800 RPM (13.3/s)",
+    mp9: "857 RPM (14.3/s)",
+    mp7: "750 RPM (12.5/s)",
+    "mp5-sd": "750 RPM (12.5/s)",
+    "ump-45": "667 RPM (11.1/s)",
+    p90: "857 RPM (14.3/s)",
+    bizon: "750 RPM (12.5/s)",
+    nova: "68 RPM (1.1/s)",
+    xm1014: "171 RPM (2.9/s)",
+    "mag-7": "71 RPM (1.2/s)",
+    "sawed-off": "71 RPM (1.2/s)",
+    m249: "750 RPM (12.5/s)",
+    negev: "800 RPM (13.3/s)",
+    "galil-ar": "667 RPM (11.1/s)",
+    famas: "667 RPM (11.1/s)",
+    "ak-47": "600 RPM (10.0/s)",
+    m4a4: "667 RPM (11.1/s)",
+    "m4a1-s": "600 RPM (10.0/s)",
+    "sg-553": "545 RPM (9.1/s)",
+    aug: "600 RPM (10.0/s)",
+    "ssg-08": "48 RPM (0.8/s)",
+    awp: "41 RPM (0.7/s)",
+    g3sg1: "240 RPM (4.0/s)",
+    "scar-20": "240 RPM (4.0/s)",
+  };
+
+  if (rateMap[slug]) {
+    return rateMap[slug];
+  }
+
+  return fallback ?? "-";
+}
+
 function createDamageTable(helmetNote) {
   return [
     { area: "头部", noArmor: "待补充", armor: helmetNote === "是" ? "可击杀" : "不可击杀" },
@@ -112,6 +161,7 @@ function createWeapon({
     damageNote,
     detailType,
     utilityInfo,
+    rateOfFire: getDefaultRateOfFire({ slug, detailType, fallback: rateOfFire === "-" ? "-" : undefined }),
     bodyDamageTable: bodyDamageTable ?? (detailType === "utility" ? null : createDamageTable(helmetNote)),
   };
 }

@@ -1,14 +1,15 @@
-import { PageHero } from "../components/PageHero";
 import { Link } from "react-router-dom";
+import { PageHero } from "../components/PageHero";
 import { mapsDirectory } from "../data/maps";
-import { pageContent } from "../data/pages";
 
 export function Maps() {
-  const content = pageContent.maps;
-
   return (
     <>
-      <PageHero eyebrow="地图页面" title={content.title} description={content.description} />
+      <PageHero
+        eyebrow="地图页面"
+        title="地图"
+        description="查看现役地图与常见点位条目，每张地图都可以进入详情页查看小地图和基础信息。"
+      />
       <section className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         {mapsDirectory.map((map) => (
           <Link
