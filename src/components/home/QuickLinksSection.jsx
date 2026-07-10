@@ -83,6 +83,30 @@ function MechanicsIllustration() {
   );
 }
 
+function ConsoleIllustration() {
+  return (
+    <div className="relative h-44 overflow-hidden rounded-2xl border border-lime-300/20 bg-[#10160b]">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_78%_28%,rgba(190,242,100,0.22),transparent_32%),linear-gradient(135deg,rgba(132,204,22,0.16),rgba(2,6,23,0.18)_64%)]" />
+      <div className="absolute inset-6 rounded-2xl border border-lime-200/15 bg-slate-950/35" />
+      <div className="absolute left-10 top-10 flex items-center gap-2">
+        <span className="h-3 w-3 rounded-full bg-red-300/70" />
+        <span className="h-3 w-3 rounded-full bg-yellow-300/70" />
+        <span className="h-3 w-3 rounded-full bg-lime-300/70" />
+      </div>
+      <div className="absolute left-10 right-10 top-16 h-px bg-lime-100/15" />
+      <div className="absolute left-12 top-24 font-mono text-lg font-semibold text-lime-100">
+        &gt; sv_cheats 1
+      </div>
+      <div className="absolute left-12 top-32 font-mono text-sm text-lime-200/75">
+        &gt; mp_buy_anywhere 1
+      </div>
+      <div className="absolute bottom-5 left-8 rounded-full border border-lime-200/20 bg-slate-950/60 px-3 py-1 text-[11px] font-semibold tracking-[0.18em] text-lime-100">
+        COMMANDS
+      </div>
+    </div>
+  );
+}
+
 const quickLinkThemes = {
   "/maps": {
     eyebrow: "空间结构",
@@ -112,6 +136,13 @@ const quickLinkThemes = {
     accent: "text-sky-200",
     illustration: <MechanicsIllustration />,
   },
+  "/console": {
+    eyebrow: "命令索引",
+    glow: "from-lime-400/20 via-cyan-300/10 to-transparent",
+    border: "group-hover:border-lime-300/45",
+    accent: "text-lime-200",
+    illustration: <ConsoleIllustration />,
+  },
 };
 
 export function QuickLinksSection({ links }) {
@@ -122,7 +153,7 @@ export function QuickLinksSection({ links }) {
         <h2 className="mt-2 text-3xl font-semibold text-white">快速进入重点模块</h2>
       </div>
 
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         {links.map((item) => {
           const theme = quickLinkThemes[item.path] ?? quickLinkThemes["/maps"];
 

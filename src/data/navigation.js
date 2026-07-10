@@ -4,4 +4,5 @@ export const navigationItems = [
   { path: "/weapons", label: "武器" },
   { path: "/economy", label: "经济" },
   { path: "/mechanics", label: "机制" },
+  { path: "/console", label: "控制台" },
 ];

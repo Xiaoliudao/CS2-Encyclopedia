@@ -1,4 +1,4 @@
-export const mechanicsPageSummary = {
+﻿export const mechanicsPageSummary = {
   title: "机制",
   description: "把 CS2 里最容易混在一起的基础能力拆开整理，方便分别做训练、内容扩展和搜索优化。",
 };
@@ -106,6 +106,11 @@ export const mechanicsCategories = [
         title: "非跳跃高度差",
         description: "地形或障碍物高度不高于 18 单位时，角色通常可以直接走上去，不需要跳跃。",
       },
+      {
+        title: "投掷物掉落优先级",
+        description: "丢弃投掷物时，默认会掉落身上价格最高的道具；如果最近切出过某个道具，则会优先掉落最近一次切出的道具。",
+      },
     ],
   },
 ];
+

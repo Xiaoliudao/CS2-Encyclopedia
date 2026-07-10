@@ -1,9 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+﻿import { useEffect, useMemo, useRef, useState } from "react";
 import { simulatorDefaults } from "../data/economy";
-
-function clampMoney(value) {
-  return Math.max(0, Number(value) || 0);
-}
 
 function clampMeter(value) {
   return Math.min(4, Math.max(0, Number(value) || 0));
@@ -18,13 +14,9 @@ function getNextMeter(currentMeter, wonRound) {
 }
 
 function getRoundReward({ side, wonRound, currentMeter, plantedByT }) {
-  if (wonRound) {
-    return 3250;
-  }
-
-  const lossReward = getLossReward(currentMeter);
+  const baseReward = wonRound ? 3250 : getLossReward(currentMeter);
   const plantedBonus = side === "t" && plantedByT ? 600 : 0;
-  return lossReward + plantedBonus;
+  return baseReward + plantedBonus;
 }
 
 function fieldCardClassName(accent = false) {
@@ -70,10 +62,10 @@ function CustomSelectField({ label, value, onChange, options }) {
         type="button"
         onClick={() => setOpen((current) => !current)}
         className="mt-3 flex w-full items-center justify-between gap-4 rounded-2xl border border-slate-700/80 bg-slate-950/30 px-4 py-3 text-left text-2xl font-semibold text-white outline-none transition hover:border-slate-600 focus:border-cyan-400/60"
-        >
+      >
         <span className="min-w-0 flex-1 whitespace-nowrap pr-3">{selected.label}</span>
         <span className="shrink-0 rounded-full border border-slate-700/80 bg-slate-900/80 px-3 py-1 text-xs text-slate-300 backdrop-blur-md">
-          {open ? "▴" : "▾"}
+          {open ? "▲" : "▼"}
         </span>
       </button>
 
@@ -114,34 +106,13 @@ function CustomSelectField({ label, value, onChange, options }) {
   );
 }
 
-function InputField({ label, value, onChange }) {
-  return (
-    <label className={fieldCardClassName()}>
-      <div className="text-sm text-slate-400">{label}</div>
-      <input
-        type="number"
-        min="0"
-        value={value}
-        onChange={onChange}
-        className="mt-3 w-full rounded-2xl border border-slate-700/80 bg-slate-950/30 px-4 py-3 text-2xl font-semibold text-white outline-none transition hover:border-slate-600 focus:border-cyan-400/60"
-      />
-    </label>
-  );
-}
-
 function ResultCard({ title, result }) {
   return (
     <article className="rounded-[1.7rem] border border-slate-800/90 bg-slate-950/45 p-5 shadow-[0_18px_50px_rgba(2,6,23,0.32)] backdrop-blur-xl">
       <div className="text-sm text-slate-400">{title}</div>
       <div className="mt-4 grid gap-3 text-sm text-slate-300">
         <div>
-          花费后剩余：<span className="text-white">${result.carry}</span>
-        </div>
-        <div>
           本回合奖励：<span className="text-white">${result.reward}</span>
-        </div>
-        <div>
-          下回合资金：<span className="text-white">${result.nextMoney}</span>
         </div>
         <div>
           下回合档位：<span className="text-white">{result.nextMeter} 档</span>
@@ -154,12 +125,10 @@ function ResultCard({ title, result }) {
   );
 }
 
+const meterOptions = [0, 1, 2, 3, 4].map((meter) => ({ value: meter, label: `${meter} 档` }));
+
 export function EconomySimulator() {
-  const [teamMoney, setTeamMoney] = useState(simulatorDefaults.teamMoney);
-  const [teamSpend, setTeamSpend] = useState(simulatorDefaults.teamSpend);
   const [teamMeter, setTeamMeter] = useState(simulatorDefaults.teamMeter);
-  const [enemyMoney, setEnemyMoney] = useState(simulatorDefaults.enemyMoney);
-  const [enemySpend, setEnemySpend] = useState(simulatorDefaults.enemySpend);
   const [enemyMeter, setEnemyMeter] = useState(simulatorDefaults.enemyMeter);
   const [winner, setWinner] = useState(simulatorDefaults.winner);
   const [plantedByT, setPlantedByT] = useState(simulatorDefaults.plantedByT);
@@ -168,58 +137,42 @@ export function EconomySimulator() {
   const enemySide = teamSide === "t" ? "ct" : "t";
 
   const result = useMemo(() => {
-    const normalizedTeamMoney = clampMoney(teamMoney);
-    const normalizedTeamSpend = clampMoney(teamSpend);
     const normalizedTeamMeter = clampMeter(teamMeter);
-    const normalizedEnemyMoney = clampMoney(enemyMoney);
-    const normalizedEnemySpend = clampMoney(enemySpend);
     const normalizedEnemyMeter = clampMeter(enemyMeter);
-
     const teamWon = winner === "team";
     const enemyWon = winner === "enemy";
-
     const teamReward = getRoundReward({
       side: teamSide,
       wonRound: teamWon,
       currentMeter: normalizedTeamMeter,
       plantedByT,
     });
-
     const enemyReward = getRoundReward({
       side: enemySide,
       wonRound: enemyWon,
       currentMeter: normalizedEnemyMeter,
       plantedByT,
     });
-
     const teamNextMeter = getNextMeter(normalizedTeamMeter, teamWon);
     const enemyNextMeter = getNextMeter(normalizedEnemyMeter, enemyWon);
 
     return {
       team: {
-        carry: Math.max(0, normalizedTeamMoney - normalizedTeamSpend),
         reward: teamReward,
-        nextMoney: Math.max(0, normalizedTeamMoney - normalizedTeamSpend) + teamReward,
         nextMeter: teamNextMeter,
         nextLossReward: getLossReward(teamNextMeter),
       },
       enemy: {
-        carry: Math.max(0, normalizedEnemyMoney - normalizedEnemySpend),
         reward: enemyReward,
-        nextMoney: Math.max(0, normalizedEnemyMoney - normalizedEnemySpend) + enemyReward,
         nextMeter: enemyNextMeter,
         nextLossReward: getLossReward(enemyNextMeter),
       },
     };
-  }, [enemyMeter, enemyMoney, enemySide, enemySpend, plantedByT, teamMeter, teamMoney, teamSide, teamSpend, winner]);
+  }, [enemyMeter, enemySide, plantedByT, teamMeter, teamSide, winner]);
 
   function resetSimulator() {
-    setTeamMoney(simulatorDefaults.teamMoney);
-    setTeamSpend(simulatorDefaults.teamSpend);
-    setTeamMeter(simulatorDefaults.teamMeter);
-    setEnemyMoney(simulatorDefaults.enemyMoney);
-    setEnemySpend(simulatorDefaults.enemySpend);
-    setEnemyMeter(simulatorDefaults.enemyMeter);
+    setTeamMeter(1);
+    setEnemyMeter(1);
     setWinner(simulatorDefaults.winner);
     setPlantedByT(simulatorDefaults.plantedByT);
     setTeamSide(simulatorDefaults.teamSide);
@@ -232,7 +185,7 @@ export function EconomySimulator() {
           <div className="text-sm uppercase tracking-[0.24em] text-slate-500">经济模拟器</div>
           <h2 className="mt-3 text-3xl font-semibold text-white">预测下一把加钱情况</h2>
           <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-300">
-            输入我方和对方当前资金、花费以及双方的连败奖励状态，就能直接看到下一把两边的资金和档位变化。
+            输入双方当前连败奖励档位、回合胜负和安包情况，就能快速判断下一把的加钱和档位变化。
           </p>
         </div>
         <button
@@ -254,7 +207,6 @@ export function EconomySimulator() {
             { value: "ct", label: "CT" },
           ]}
         />
-
         <CustomSelectField
           label="本回合谁赢"
           value={winner}
@@ -264,7 +216,6 @@ export function EconomySimulator() {
             { value: "enemy", label: "对方赢" },
           ]}
         />
-
         <CustomSelectField
           label="T 方是否安包"
           value={plantedByT ? "yes" : "no"}
@@ -274,7 +225,6 @@ export function EconomySimulator() {
             { value: "yes", label: "是" },
           ]}
         />
-
         <article className={fieldCardClassName(true)}>
           <div className="text-sm text-cyan-200">规则速记</div>
           <div className="mt-3 text-xl font-semibold text-white">$1400 + 档位 × $500</div>
@@ -285,29 +235,15 @@ export function EconomySimulator() {
       <div className="relative z-40 mt-8 grid gap-6 lg:grid-cols-2">
         <section className="relative z-40 rounded-[1.8rem] border border-slate-800/90 bg-slate-950/35 p-5 shadow-[0_18px_50px_rgba(2,6,23,0.32)] backdrop-blur-xl">
           <h3 className="text-xl font-semibold text-white">我方当前状态</h3>
-          <div className="mt-4 grid gap-4 lg:grid-cols-3">
-            <InputField label="当前资金" value={teamMoney} onChange={(event) => setTeamMoney(clampMoney(event.target.value))} />
-            <InputField label="本回合花费" value={teamSpend} onChange={(event) => setTeamSpend(clampMoney(event.target.value))} />
-            <CustomSelectField
-              label="当前连败档位"
-              value={teamMeter}
-              onChange={(nextValue) => setTeamMeter(clampMeter(nextValue))}
-              options={[0, 1, 2, 3, 4].map((meter) => ({ value: meter, label: `${meter} 档` }))}
-            />
+          <div className="mt-4">
+            <CustomSelectField label="当前连败档位" value={teamMeter} onChange={(nextValue) => setTeamMeter(clampMeter(nextValue))} options={meterOptions} />
           </div>
         </section>
 
         <section className="relative z-40 rounded-[1.8rem] border border-slate-800/90 bg-slate-950/35 p-5 shadow-[0_18px_50px_rgba(2,6,23,0.32)] backdrop-blur-xl">
           <h3 className="text-xl font-semibold text-white">对方当前状态</h3>
-          <div className="mt-4 grid gap-4 lg:grid-cols-3">
-            <InputField label="当前资金" value={enemyMoney} onChange={(event) => setEnemyMoney(clampMoney(event.target.value))} />
-            <InputField label="本回合花费" value={enemySpend} onChange={(event) => setEnemySpend(clampMoney(event.target.value))} />
-            <CustomSelectField
-              label="对方连败档位"
-              value={enemyMeter}
-              onChange={(nextValue) => setEnemyMeter(clampMeter(nextValue))}
-              options={[0, 1, 2, 3, 4].map((meter) => ({ value: meter, label: `${meter} 档` }))}
-            />
+          <div className="mt-4">
+            <CustomSelectField label="对方连败档位" value={enemyMeter} onChange={(nextValue) => setEnemyMeter(clampMeter(nextValue))} options={meterOptions} />
           </div>
         </section>
       </div>
@@ -319,3 +255,5 @@ export function EconomySimulator() {
     </section>
   );
 }
+
+

@@ -1,5 +1,6 @@
 import { createBrowserRouter } from "react-router-dom";
 import { Layout } from "../components/layout/Layout";
+import { Console } from "../pages/Console";
 import { Economy } from "../pages/Economy";
 import { Home } from "../pages/Home";
 import { MapDetail } from "../pages/MapDetail";
@@ -20,6 +21,7 @@ export const router = createBrowserRouter([
       { path: "weapons/:slug", element: <WeaponDetail /> },
       { path: "economy", element: <Economy /> },
       { path: "mechanics", element: <Mechanics /> },
+      { path: "console", element: <Console /> },
     ],
   },
 ]);

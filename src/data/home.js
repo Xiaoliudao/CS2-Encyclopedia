@@ -1,5 +1,5 @@
 export const heroStats = [
-  { value: "4", label: "核心模块" },
+  { value: "5", label: "核心模块" },
   { value: "工具区", label: "内容导向" },
 ];
 
@@ -33,5 +33,10 @@ export const quickLinks = [
     title: "机制",
     description: "聚焦急停、对枪、压枪和搜点等核心机制。",
     path: "/mechanics",
+  },
+  {
+    title: "控制台",
+    description: "查询常用命令输入、参数含义和练习服配置。",
+    path: "/console",
   },
 ];
